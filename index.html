@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Para Sara · Latido eterno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f9e3e8;  /* rosa pastel suave */
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* CANVAS: corazones flotantes */
+        #heartCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* ---------- PANTALLA DE PRESENTACIÓN MODERNA ---------- */
+        .presentacion {
+            position: fixed;
+            inset: 0;
+            background: rgba(249, 227, 232, 0.92);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), visibility 0.7s;
+            will-change: opacity;
+        }
+
+        .modal-presentacion {
+            background: rgba(255, 250, 245, 0.98);
+            border-radius: 48px;
+            padding: 2.8rem 2.5rem;
+            width: 90%;
+            max-width: 520px;
+            text-align: center;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 160, 180, 0.5);
+            transform: scale(1);
+            transition: transform 0.3s ease;
+            animation: floatGlow 2s infinite alternate;
+        }
+
+        @keyframes floatGlow {
+            0% {
+                transform: translateY(0px);
+                box-shadow: 0 30px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px #f9c5d1;
+            }
+            100% {
+                transform: translateY(-8px);
+                box-shadow: 0 40px 55px rgba(0, 0, 0, 0.12), 0 0 0 4px #f8b0c2;
+            }
+        }
+
+        .modal-presentacion h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #b83b5e, #e85d8e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-presentacion .sub {
+            font-size: 1.1rem;
+            color: #9d4b6e;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            border-bottom: 2px dashed #f9c5d1;
+            display: inline-block;
+            padding-bottom: 6px;
+        }
+
+        .btn-abrir-moderno {
+            background: linear-gradient(95deg, #e85d8e, #b83b5e);
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(184, 59, 94, 0.3);
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-abrir-moderno:hover {
+            transform: scale(1.03);
+            box-shadow: 0 15px 25px rgba(184, 59, 94, 0.4);
+            background: linear-gradient(95deg, #f06e9a, #c9476e);
+        }
+
+        .btn-abrir-moderno:active {
+            transform: scale(0.98);
+        }
+
+        /* ---------- CONTENEDOR PRINCIPAL (MENSAJE) ---------- */
+        .contenedor-amor {
+            max-width: 980px;
+            margin: 6rem auto 5rem;
+            padding: 2.5rem;
+            background: rgba(255, 248, 245, 0.94);
+            backdrop-filter: blur(4px);
+            border-radius: 56px;
+            box-shadow: 0 35px 60px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(248, 176, 194, 0.6);
+            transition: all 0.5s ease;
+            display: none;
+            position: relative;
+            z-index: 20;
+            animation: slideUpFancy 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUpFancy {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.96);
+                filter: blur(4px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        /* scroll interno del texto */
+        .texto-carta {
+            max-height: 65vh;
+            overflow-y: auto;
+            padding-right: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #3a2a2f;
+            text-align: left;
+            margin-bottom: 2rem; /* espacio para no chocar con la etiqueta de abajo */
+        }
+
+        .texto-carta p {
+            margin-bottom: 1.2rem;
+            font-weight: 400;
+        }
+
+        .texto-carta strong {
+            color: #c73c66;
+            font-weight: 700;
+            background: linear-gradient(120deg, #ffe2eb, transparent);
+            padding: 0 4px;
+            border-radius: 12px;
+        }
+
+        .texto-carta .quote {
+            font-style: italic;
+            border-left: 4px solid #e85d8e;
+            padding-left: 18px;
+            margin: 1.4rem 0;
+            color: #734c5c;
+        }
+
+        /* decoración final con corazones sin emoji */
+        .footer-corazones {
+            text-align: center;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            font-size: 1.9rem;
+            letter-spacing: 12px;
+            animation: pulseColor 2s infinite;
+            font-family: monospace;
+        }
+
+        @keyframes pulseColor {
+            0% { opacity: 0.7; text-shadow: 0 0 0px #e85d8e; }
+            100% { opacity: 1; text-shadow: 0 0 12px #f091b0; }
+        }
+
+        .firma {
+            text-align: right;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #f9cddb;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #b55b7a;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ETIQUETA CON IMAGEN EN ESQUINA INFERIOR IZQUIERDA (como un sticker) */
+        .pusheen-label {
+            position: absolute;
+            bottom: 20px;
+            left: 25px;
+            z-index: 25;
+            width: 72px;
+            height: auto;
+            transition: transform 0.2s ease, filter 0.2s;
+            cursor: pointer;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+        
+        .pusheen-label:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.15));
+        }
+        
+        .pusheen-label img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 20px;
+            background: rgba(255,255,240,0.5);
+            backdrop-filter: blur(2px);
+            padding: 4px;
+        }
+        
+        /* Ajuste para móviles: etiqueta un poco más pequeña y con menor margen */
+        @media (max-width: 720px) {
+            .pusheen-label {
+                bottom: 12px;
+                left: 16px;
+                width: 58px;
+            }
+            .texto-carta {
+                margin-bottom: 3rem;
+            }
+        }
+
+        /* Scroll personalizado moderno */
+        .texto-carta::-webkit-scrollbar {
+            width: 6px;
+        }
+        .texto-carta::-webkit-scrollbar-track {
+            background: #fce4eb;
+            border-radius: 12px;
+        }
+        .texto-carta::-webkit-scrollbar-thumb {
+            background: #e85d8e;
+            border-radius: 12px;
+        }
+
+        /* Responsive general */
+        @media (max-width: 720px) {
+            .modal-presentacion {
+                padding: 2rem 1.5rem;
+            }
+            .modal-presentacion h1 {
+                font-size: 2.8rem;
+            }
+            .contenedor-amor {
+                margin: 4rem 1rem;
+                padding: 1.5rem;
+            }
+            .texto-carta {
+                font-size: 0.92rem;
+                max-height: 68vh;
+            }
+            .btn-abrir-moderno {
+                padding: 0.8rem 1.8rem;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Botón flotante */
+        .floating-heart {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 25;
+            background: rgba(255, 245, 240, 0.7);
+            backdrop-filter: blur(10px);
+            width: 48px;
+            height: 48px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            cursor: pointer;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            font-family: 'Segoe UI Symbol', 'Arial', sans-serif;
+        }
+        
+        .floating-heart.visible {
+            opacity: 0.8;
+            pointer-events: auto;
+        }
+        .floating-heart:hover {
+            opacity: 1;
+            transform: scale(1.05);
+            background: rgba(255, 230, 220, 0.9);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <!-- PANTALLA INICIAL: PARA SARA + BOTÓN ABRIR -->
+    <div id="presentacionWrapper" class="presentacion">
+        <div class="modal-presentacion">
+            <h1>♥ PARA SARA ♥</h1>
+            <div class="sub">un refugio hecho de pétalos y latidos</div>
+            <button id="btnAbrirModerno" class="btn-abrir-moderno">
+                <span>✦ ABRIR ✦</span>
+                <span>♥</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL (CARTA) -->
+    <div id="contenedorCarta" class="contenedor-amor">
+        <div class="texto-carta" id="cartaAmor">
+            <!-- El texto se inyectará dinámicamente -->
+        </div>
+        <div class="footer-corazones">
+            ♥ ♥ ♥ ♥ ♥
+        </div>
+        <div class="firma">
+            — con todo el universo dentro, eternamente tuyo.
+        </div>
+        
+        <!-- ETIQUETA CON IMAGEN EN ESQUINA INFERIOR IZQUIERDA (link proporcionado) -->
+        <a href="https://i.postimg.cc/YSDvkBkY/I-m-in-love-with-Pusheen-removebg-preview.png" 
+           class="pusheen-label" 
+           target="_blank" 
+           rel="noopener noreferrer"
+           title="Para ti, con amor">
+            <img src="https://i.postimg.cc/YSDvkBkY/I-m-in-love-with-Pusheen-removebg-preview.png" 
+                 alt="corazón pusheen - sticker de amor"
+                 loading="lazy">
+        </a>
+    </div>
+
+    <!-- Burbuja flotante -->
+    <div id="floatingLove" class="floating-heart">♥</div>
+
+    <script>
+        (function() {
+            // -------------------- CORAZONES EN CANVAS (rojo & negro) - MÁS CANTIDAD --------------------
+            const canvas = document.getElementById('heartCanvas');
+            let ctx = canvas.getContext('2d');
+            let heartsList = [];
+            let animationFrame = null;
+            let heartsEnabled = false;
+            let winWidth = window.innerWidth;
+            let winHeight = window.innerHeight;
+            
+            const CANTIDAD_CORAZONES = 130;
+            const TAMAÑO_MIN = 16;
+            const TAMAÑO_MAX = 34;
+            const VEL_MIN = 0.6;
+            const VEL_MAX = 2.3;
+            
+            const COLORES_CORAZON = [
+                "#e63946", "#d90429", "#ef233c", "#c9184a",
+                "#1e1a1d", "#2b2b2b", "#181522", "#3a2c31"
+            ];
+            
+            function resizeCanvasAndReset() {
+                winWidth = window.innerWidth;
+                winHeight = window.innerHeight;
+                canvas.width = winWidth;
+                canvas.height = winHeight;
+                if (heartsEnabled && heartsList.length) {
+                    for (let h of heartsList) {
+                        if (h.x > winWidth) h.x = winWidth - 20;
+                        if (h.x < 15) h.x = 15;
+                        if (h.y > winHeight + 80) h.y = -h.tamaño;
+                    }
+                }
+            }
+            
+            function generarCorazon() {
+                const tamaño = Math.floor(Math.random() * (TAMAÑO_MAX - TAMAÑO_MIN + 1) + TAMAÑO_MIN);
+                const velocidad = VEL_MIN + Math.random() * (VEL_MAX - VEL_MIN);
+                const x = Math.random() * (winWidth - tamaño) + tamaño/2;
+                const y = -Math.random() * winHeight - tamaño;
+                const color = COLORES_CORAZON[Math.floor(Math.random() * COLORES_CORAZON.length)];
+                return { x, y, tamaño, velocidad, color };
+            }
+            
+            function inicializarCorazones() {
+                heartsList = [];
+                for (let i = 0; i < CANTIDAD_CORAZONES; i++) {
+                    heartsList.push(generarCorazon());
+                }
+            }
+            
+            function dibujarCorazon(ctx, corazon) {
+                ctx.save();
+                ctx.font = `${corazon.tamaño}px "Segoe UI Symbol", "Arial", "Georgia", serif`;
+                ctx.fillStyle = corazon.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = "rgba(0,0,0,0.25)";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("♥", corazon.x, corazon.y);
+                if (corazon.color === "#1e1a1d" || corazon.color === "#2b2b2b") {
+                    ctx.fillStyle = "rgba(255, 120, 140, 0.5)";
+                    ctx.font = `${corazon.tamaño-6}px "Segoe UI Symbol"`;
+                    ctx.fillText("✧", corazon.x-3, corazon.y-3);
+                }
+                ctx.restore();
+            }
+            
+            function actualizarPosiciones() {
+                for (let i = 0; i < heartsList.length; i++) {
+                    const h = heartsList[i];
+                    h.y += h.velocidad;
+                    if (h.y > winHeight + h.tamaño) {
+                        heartsList[i] = generarCorazon();
+                        heartsList[i].y = -h.tamaño - Math.random() * 90;
+                        heartsList[i].x = Math.random() * (winWidth - 20) + 10;
+                    }
+                    if (h.x < 8) h.x = 8;
+                    if (h.x > winWidth - 8) h.x = winWidth - 8;
+                }
+            }
+            
+            function animarCanvas() {
+                if (!heartsEnabled) return;
+                if (!ctx) return;
+                ctx.clearRect(0, 0, winWidth, winHeight);
+                for (let cor of heartsList) {
+                    dibujarCorazon(ctx, cor);
+                }
+                actualizarPosiciones();
+                if (heartsEnabled) {
+                    animationFrame = requestAnimationFrame(animarCanvas);
+                }
+            }
+            
+            function iniciarLluviaCorazones() {
+                if (heartsEnabled) return;
+                heartsEnabled = true;
+                resizeCanvasAndReset();
+                inicializarCorazones();
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                animationFrame = requestAnimationFrame(animarCanvas);
+            }
+            
+            // -------------------- TEXTO COMPLETO (SIN EMOJIS) --------------------
+            const mensajeCompletoHTML = `
+                <p>♥ <strong>Te hice esto para que sea tu refugio</strong>, tu cobijita cuando el mundo se ponga frío. Para que cada vez que sientas que no te amo, que estés mal, que el día te pese en el pecho o te sientas rara contigo misma y entres aquí y recuerdes esto con cada parte de tu alma.</p>
+                
+                <p>★ <strong>Eres lo mejor que me ha pasado.</strong> Antes de ti yo vivía, pero contigo aprendí a vivir. <strong>Eres mi lugar seguro. Eres mi "por fin".</strong> Eres ese milagro que le pedí a la vida sin saber que lo necesitaba. Y si alguna vez el universo se pone en contra, yo me pongo en contra del universo. Nadie se compara contigo, nadie es y nadie será ni la mitad de lo que eres tú. <strong>Eres única en este mundo.</strong></p>
+                
+                <p>♥ <strong>Te amo demasiado.</strong> Siempre recuérdalo, grábatelo en la piel, en el pecho, en el alma. Te amo con todo mi corazón, con cada rincón que tengo dentro. Y si alguna vez, aunque sea un segundo, piensas que no te amo, yo me arrancaría el corazón para dártelo, para que lo sientas latir por ti, para que veas que cada latido lleva tu nombre.</p>
+                
+                <p>✧ <strong>Te amo, y te lo digo de vuelta porque nunca me cansaré de decírtelo.</strong> Te amo, Sara, como no tienes idea. Muero por ti en cada latido, mi princesita. Muero y renazco, porque amarte es lo más vivo que he hecho. Eres mi principio y no quiero conocer el final. Eres mi casa, mi paz, mi locura favorita, mi todo.</p>
+                
+                <p>☆ Me haces muy feliz. Demasiado feliz. De esa felicidad que no se explica, que te hace reír solo porque existes. Eres la razón por la que ahora entiendo las canciones de amor. <strong>Eres lo único bueno que tiene el mundo</strong>, lo único que tiene sentido en este universo tan inmenso y vacío cuando no estás. Contigo hasta el caos se vuelve paz.</p>
+                
+                <p>♥ Te amo en tus días de risa escandalosa y en los días que solo quieres silencio. Te amo cuando brillas y cuando sientes que te apagas. Te amo en tus dudas, en tus miedos, en tus "no sé qué me pasa hoy". Te amo cuando estás segura de todo y cuando todo te da vueltas.</p>
+                
+                <div class="quote">“<strong>Cuando creas que nadie te entiende → Yo sí.</strong> Te entiendo en el silencio, en el llanto que escondes, en la risa que usas de escudo. Traduzco tus suspiros y te amo en todos tus idiomas.”</div>
+                
+                <p>✧ <strong>Cuando te dé miedo al futuro → Dame tu mano.</strong> No te prometo un camino sin piedras, te prometo mis manos para quitarlas, mis brazos para cargarte y mi pecho para que descanses. Lo caminamos juntos.</p>
+                
+                <p>★ Así que no lo olvides jamás, mi niña preciosa. No lo dudes ni en tu peor día. <strong>Te amo demasiado.</strong> Tanto que a veces me asusta, tanto que me duele el pecho de guardarlo. Así que siempre, siempre recuérdalo: te amo con todo mi corazón, con cada latido, con cada célula que me mantiene vivo.</p>
+                
+                <p>♥ <strong>Siempre recuérdalo: cada latido tiene un solo nombre, el tuyo.</strong> Me haces increíblemente feliz, y amo cada versión tuya. Eres mi persona favorita en toda la existencia. ♥</p>
+            `;
+            
+            // -------------------- CONTROL DE APERTURA --------------------
+            const presentacionDiv = document.getElementById('presentacionWrapper');
+            const contenedorCarta = document.getElementById('contenedorCarta');
+            const btnAbrir = document.getElementById('btnAbrirModerno');
+            const cartaDiv = document.getElementById('cartaAmor');
+            const floatingBtn = document.getElementById('floatingLove');
+            
+            cartaDiv.innerHTML = mensajeCompletoHTML;
+            
+            let yaAbierto = false;
+            
+            function abrirExperiencia() {
+                if (yaAbierto) return;
+                yaAbierto = true;
+                
+                presentacionDiv.style.opacity = '0';
+                presentacionDiv.style.visibility = 'hidden';
+                setTimeout(() => {
+                    presentacionDiv.style.display = 'none';
+                }, 700);
+                
+                contenedorCarta.style.display = 'block';
+                iniciarLluviaCorazones();
+                
+                setTimeout(() => {
+                    floatingBtn.classList.add('visible');
+                }, 1500);
+                
+                document.title = "Mi latido favorito · Sara";
+                
+                setTimeout(() => {
+                    contenedorCarta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 200);
+            }
+            
+            btnAbrir.addEventListener('click', abrirExperiencia);
+            
+            floatingBtn.addEventListener('click', () => {
+                if (!yaAbierto) return;
+                contenedorCarta.style.transform = 'scale(1.01)';
+                setTimeout(() => {
+                    contenedorCarta.style.transform = '';
+                }, 300);
+                const flashMsg = document.createElement('div');
+                flashMsg.innerText = '♥ Te amo ♥';
+                flashMsg.style.position = 'fixed';
+                flashMsg.style.bottom = '80px';
+                flashMsg.style.right = '30px';
+                flashMsg.style.background = '#ffebf0';
+                flashMsg.style.padding = '10px 20px';
+                flashMsg.style.borderRadius = '50px';
+                flashMsg.style.fontWeight = 'bold';
+                flashMsg.style.color = '#c73c66';
+                flashMsg.style.zIndex = '999';
+                flashMsg.style.boxShadow = '0 6px 14px rgba(0,0,0,0.1)';
+                flashMsg.style.fontFamily = "'Inter', sans-serif";
+                flashMsg.style.backdropFilter = 'blur(8px)';
+                document.body.appendChild(flashMsg);
+                setTimeout(() => flashMsg.remove(), 1800);
+            });
+            
+            // -------------------- RESIZE Y LIMPIEZA DEL CANVAS --------------------
+            window.addEventListener('resize', () => {
+                resizeCanvasAndReset();
+                if (heartsEnabled && heartsList.length) {
+                    for (let h of heartsList) {
+                        if (h.x > winWidth) h.x = winWidth - 20;
+                        if (h.x < 12) h.x = 12;
+                        if (h.y > winHeight + 100) h.y = -h.tamaño;
+                    }
+                } else {
+                    if (ctx) ctx.clearRect(0, 0, winWidth, winHeight);
+                }
+            });
+            
+            function initCleanCanvas() {
+                winWidth = window.innerWidth;
+                winHeight = window.innerHeight;
+                canvas.width = winWidth;
+                canvas.height = winHeight;
+                ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, winWidth, winHeight);
+            }
+            initCleanCanvas();
+            
+            document.body.style.backgroundColor = '#f9e3e8';
+        })();
+    </script>
+</body>
+</html>
